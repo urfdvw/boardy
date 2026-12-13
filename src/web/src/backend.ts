@@ -106,7 +106,7 @@ export type ConnStatus = "connecting" | "pairing" | "badtoken" | "connected" | "
 /** Paths (project-relative) changed on disk, from the backend's watcher. */
 export type FilesListener = (paths: string[], project: string) => void;
 
-const TOKEN_KEY = "boady.token";
+const TOKEN_KEY = "boardy.token";
 
 function storage(): Storage | null {
   try {

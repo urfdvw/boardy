@@ -104,7 +104,7 @@ export interface KeyValue {
   removeItem?(k: string): void;
 }
 
-const partsKey = (boardId: string) => `boady.emulatorParts.${boardId}`;
+const partsKey = (boardId: string) => `boardy.emulatorParts.${boardId}`;
 
 export function browserStorage(): KeyValue | null {
   try {

@@ -1,6 +1,6 @@
 /**
  * `navigator.serial` for the APK (spec「运行形态 / APK 模式」): the same shape as Web Serial,
- * backed by usb-serial-for-android in the native shell. Only what boady uses is provided:
+ * backed by usb-serial-for-android in the native shell. Only what boardy uses is provided:
  * getPorts / requestPort, connect / disconnect events, and per port getInfo, open,
  * setSignals, readable, writable, close.
  */

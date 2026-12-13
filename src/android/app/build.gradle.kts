@@ -11,15 +11,15 @@ val signingProps = Properties().apply {
 }
 
 android {
-    namespace = "io.github.urfdvw.boady"
+    namespace = "io.github.urfdvw.boardy"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.urfdvw.boady"
+        applicationId = "io.github.urfdvw.boardy"
         minSdk = 33 // the Pixel's Linux terminal needs a recent Android anyway
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.1.2"
+        versionCode = 4
+        versionName = "0.1.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

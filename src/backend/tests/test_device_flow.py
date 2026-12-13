@@ -7,18 +7,18 @@ import base64
 import pytest
 from claude_agent_sdk import ResultMessage
 
-from boady import identify, mcp_tools
+from boardy import identify, mcp_tools
 from test_server import attach_virtual, connect, env  # noqa: F401  (fixture reuse)
 
 BOARD = {"uid": "4150325537323115", "runtime": "circuitpython"}
 
 
 def test_parse():
-    r = identify.parse("blah\nBOADY_ID uid=4150325537323115 runtime=circuitpython version=9.2.1 mpy=6")
+    r = identify.parse("blah\nBOARDY_ID uid=4150325537323115 runtime=circuitpython version=9.2.1 mpy=6")
     assert r == {"uid": "4150325537323115", "runtime": "circuitpython", "version": "9.2.1", "mpy_version": 6}
-    assert identify.parse("BOADY_ID uid=abcd1234 runtime=micropython version=1.24.0 mpy=none")["mpy_version"] is None
+    assert identify.parse("BOARDY_ID uid=abcd1234 runtime=micropython version=1.24.0 mpy=none")["mpy_version"] is None
     with pytest.raises(identify.IdentifyError):
-        identify.parse("BOADY_ID error=no_prompt")
+        identify.parse("BOARDY_ID error=no_prompt")
     with pytest.raises(identify.IdentifyError, match="hit your 5-hour limit"):
         identify.parse("You've hit your 5-hour limit · resets 11:20pm")  # shown to the user, not swallowed
     with pytest.raises(identify.IdentifyError, match="empty answer"):
@@ -29,7 +29,7 @@ def test_parse():
 def board(fake_client):
     async def script(c, text):
         if "Identify" in text:
-            line = f"BOADY_ID uid={BOARD['uid']} runtime={BOARD['runtime']} version=9.2.1 mpy=6"
+            line = f"BOARDY_ID uid={BOARD['uid']} runtime={BOARD['runtime']} version=9.2.1 mpy=6"
             await c.queue.put(ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False, num_turns=1, session_id="x", result=line))
 
     fake_client.script = script
@@ -280,7 +280,7 @@ async def test_runtime_mismatch(env, board):
     ws = await connect(client, app.token)
     pid = await project_on_real_board(ws, {"code.py": b"x"})
     app.table.update(pid, type="micropython")
-    (app.project.path / "boady.json").write_text('{"type": "micropython"}')
+    (app.project.path / "boardy.json").write_text('{"type": "micropython"}')
     await ws.send({"type": "device.detached"})
     await attach_real(ws, {"code.py": b"x"})
     sel = await ws.wait(lambda m: m["type"] == "project.select_required", timeout=10)
@@ -290,7 +290,7 @@ async def test_runtime_mismatch(env, board):
 
 async def test_identify_failure_reported(env, fake_client):
     async def script(c, text):
-        await c.queue.put(ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False, num_turns=1, session_id="x", result="BOADY_ID error=no_prompt"))
+        await c.queue.put(ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False, num_turns=1, session_id="x", result="BOARDY_ID error=no_prompt"))
 
     fake_client.script = script
     app, client = env
@@ -299,7 +299,7 @@ async def test_identify_failure_reported(env, fake_client):
     st = await ws.wait(lambda m: m["type"] == "state" and (m["device"].get("error") or "").startswith("identify_failed"), timeout=10)
     assert "no_prompt" in st["device"]["error"]
     opts = fake_client.instances[-1].options
-    assert opts.allowed_tools == ["mcp__boady__read_repl", "mcp__boady__write_repl"] and opts.tools == []
+    assert opts.allowed_tools == ["mcp__boardy__read_repl", "mcp__boardy__write_repl"] and opts.tools == []
 
 
 async def test_identification_tools_work_before_the_board_is_known(env, fake_client, monkeypatch):
@@ -318,7 +318,7 @@ async def test_identification_tools_work_before_the_board_is_known(env, fake_cli
             return
         tools = next(b for b in reversed(built) if set(b) == {"read_repl", "write_repl"})
         res = await tools["write_repl"].handler({"data": "\\x03"})
-        line = "BOADY_ID error=write_failed" if res.get("is_error") else "BOADY_ID uid=ABCD1234 runtime=circuitpython version=9 mpy=6"
+        line = "BOARDY_ID error=write_failed" if res.get("is_error") else "BOARDY_ID uid=ABCD1234 runtime=circuitpython version=9 mpy=6"
         await c.queue.put(ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False, num_turns=1, session_id="x", result=line))
 
     fake_client.script = script
@@ -364,7 +364,7 @@ async def test_save_returns_the_repl_cursor_before_the_save(env, board):
     (app.project.path / "src" / "code.py").write_text("A")
     task = asyncio.create_task(mcp_tools.save_to_device(app.tool_ctx, ["code.py"]))
     apply = await ws.wait(lambda m: m["type"] == "hw.request" and m["op"] == "fs.apply", timeout=10)
-    new = b"[boady: sync finished]\r\nsoft reboot\r\nhello\r\nCode done running.\r\n"
+    new = b"[boardy: sync finished]\r\nsoft reboot\r\nhello\r\nCode done running.\r\n"
     await ws.send({"type": "serial.data", "port": "repl", "b64": base64.b64encode(new).decode()})
     await ws.send({"type": "hw.response", "id": apply["id"], "ok": True, "result": {"written": ["code.py"], "deleted": [], "restarted": True}})
     out = await task
@@ -453,7 +453,7 @@ async def test_a_mirror_of_another_board_is_neither_diffed_nor_discarded(env, bo
 async def test_a_project_made_while_the_board_changed_is_not_opened_for_another(env, board, monkeypatch):
     """Code review #32: create waits on git; a board swapped meanwhile must not get the
     project opened for it. The project stays in the list, bound to the first board."""
-    from boady import app as app_mod
+    from boardy import app as app_mod
 
     app, client = env
     ws = await connect(client, app.token)
@@ -560,7 +560,7 @@ def test_a_new_file_in_a_folder_of_another_spelling_is_refused():
 async def test_an_unreadable_local_folder_never_reads_as_deleted(env, board, monkeypatch):
     """Code review #70: os.walk skipped an unreadable src/lib, so a save deleted the
     board's lib/driver.py and reported success."""
-    from boady import sync
+    from boardy import sync
 
     app, client = env
     ws = await connect(client, app.token)

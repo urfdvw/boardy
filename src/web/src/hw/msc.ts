@@ -6,7 +6,7 @@
 import { rehydrateSaf } from "../android/safShim";
 import { excluded } from "./syncRules";
 
-const DB = "boady";
+const DB = "boardy";
 const STORE = "handles";
 const KEY = "circuitpy";
 

@@ -1,6 +1,6 @@
 # {{name}}
 
-Project type: see `boady.json` (MicroPython). Goals and architecture: `DESIGN.md`. Hardware: `src/CIRCUIT.md`.
+Project type: see `boardy.json` (MicroPython). Goals and architecture: `DESIGN.md`. Hardware: `src/CIRCUIT.md`.
 
 ## How to work on a microcontroller project
 

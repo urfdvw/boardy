@@ -6,7 +6,7 @@ import textwrap
 
 import pytest
 
-from boady import github_login
+from boardy import github_login
 from test_server import connect, env  # noqa: F401  (fixture reuse)
 
 

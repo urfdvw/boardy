@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from boady.hardware import HardwareBridge, HardwareError
-from boady.mcp_tools import ToolContext, decode_ctrl, decode_wait_for
+from boardy.hardware import HardwareBridge, HardwareError
+from boardy.mcp_tools import ToolContext, decode_ctrl, decode_wait_for
 
 
 async def test_not_connected():
@@ -189,7 +189,7 @@ async def test_write_never_reaches_a_board_connected_while_it_waited():
     """Review 2026-12-06 round 3 #3: the board was checked, then the write waited for the lock
     (a state push) while the board was unplugged and another one (not identified yet) plugged
     in: nothing is sent to the new one."""
-    from boady.hardware import DeviceState
+    from boardy.hardware import DeviceState
 
     b, sent = await _bridge_with_frontend()
 

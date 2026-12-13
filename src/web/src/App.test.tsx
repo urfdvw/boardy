@@ -117,7 +117,7 @@ describe("App screens (D51)", () => {
     expect(dm.init).not.toHaveBeenCalled();
   });
 
-  it("the login page can check again for a login made outside boady (code review #7)", async () => {
+  it("the login page can check again for a login made outside boardy (code review #7)", async () => {
     const b = fakeBackend(baseState({ auth: { claude: { logged_in: false }, github: null } }));
     const host = render(b, fakeDm());
     await act(async () => ([...host.querySelectorAll("button")].find((x) => x.textContent === "Check again") as HTMLElement).click());

@@ -1,6 +1,6 @@
 import pytest
 
-from boady import files
+from boardy import files
 
 
 def test_tree_read_write(tmp_path):

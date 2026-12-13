@@ -91,7 +91,7 @@ export class PicoMachine {
     mcu.logger = new ConsoleLogger(LogLevel.Error);
     mcu.loadBootrom(bootromB1);
     // A saved image is the whole board, firmware included: a virtual board is flashed once,
-    // when it is new, and never again (D52; code review #8: it got boady's current built-in
+    // when it is new, and never again (D52; code review #8: it got boardy's current built-in
     // firmware at every start while its recorded version stayed the old one).
     if (opts.flash) {
       if (opts.flash.length !== FLASH_SIZE) throw new Error("saved flash image has the wrong size");

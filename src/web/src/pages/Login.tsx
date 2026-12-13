@@ -39,7 +39,7 @@ export function Login({ backend, embedded = false }: { backend: Backend; embedde
       await backend.action("login.token", { token: token.trim() });
       setToken("");
     });
-  // a login made outside boady (e.g. `claude /login` in a terminal; code review #7)
+  // a login made outside boardy (e.g. `claude /login` in a terminal; code review #7)
   const recheck = () => run("status", async () => void (await backend.action("login.status")));
   const cancel = () => {
     backend.action("login.cancel").catch(() => {});
@@ -48,7 +48,7 @@ export function Login({ backend, embedded = false }: { backend: Backend; embedde
 
   const body = (
     <>
-      {!embedded && <h1>boady</h1>}
+      {!embedded && <h1>boardy</h1>}
       <h3>{t("login.title")}</h3>
       <p className="muted">{t("login.help")}</p>
       {claude?.error === "claude_missing" && <div className="notice error">{t("login.cliMissing")}</div>}

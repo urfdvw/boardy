@@ -38,8 +38,8 @@ export interface VirtualInfo {
  */
 export type FsMode = "serial" | "msc" | "switch" | "none";
 
-const SYNC_START = "\r\n[boady: syncing files…]\r\n";
-const SYNC_END = "[boady: sync finished]\r\n";
+const SYNC_START = "\r\n[boardy: syncing files…]\r\n";
+const SYNC_END = "[boardy: sync finished]\r\n";
 
 /** Score how much a probe response looks like a REPL. */
 export function replScore(text: string): number {

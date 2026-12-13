@@ -9,11 +9,11 @@ import pytest
 from aiohttp.test_utils import TestClient, TestServer
 from claude_agent_sdk import AssistantMessage, ResultMessage, TextBlock, ToolResultBlock, ToolUseBlock, UserMessage
 
-from boady import agent as agent_mod
-from boady import gitops
-from boady import projects
-from boady.app import App
-from boady.server import make_app
+from boardy import agent as agent_mod
+from boardy import gitops
+from boardy import projects
+from boardy.app import App
+from boardy.server import make_app
 
 
 class WS:
@@ -70,7 +70,7 @@ class WS:
 
 
 class Server(TestServer):
-    """The test server as ``web.run_app`` runs boady: a socket that goes away does not cancel
+    """The test server as ``web.run_app`` runs boardy: a socket that goes away does not cancel
     its handler (aiohttp's test server cancels it, which hid review 2026-12-07 #3)."""
 
     async def _make_runner(self, **kwargs):
@@ -184,9 +184,9 @@ def _save_script(outcome):
     """The agent asks to save (sync_to_device); the decision is recorded."""
 
     async def script(c, text):
-        res = await c.options.can_use_tool("mcp__boady__sync_to_device", {}, None)
+        res = await c.options.can_use_tool("mcp__boardy__sync_to_device", {}, None)
         outcome["res"] = res
-        await c.queue.put(AssistantMessage(content=[ToolUseBlock(id="t1", name="mcp__boady__sync_to_device", input={})], model="m"))
+        await c.queue.put(AssistantMessage(content=[ToolUseBlock(id="t1", name="mcp__boardy__sync_to_device", input={})], model="m"))
         await c.queue.put(UserMessage(content=[ToolResultBlock(tool_use_id="t1", content=res.behavior, is_error=res.behavior == "deny")]))
         await c.queue.put(AssistantMessage(content=[TextBlock(text=f"echo: {text}")], model="m"))
         await c.queue.put(ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False, num_turns=1, session_id="s"))
@@ -208,7 +208,7 @@ async def test_create_project_chat_and_permission(env, fake_client):
     # write-protect: the agent's save asks
     await ws.send({"type": "user_message", "text": "hi"})
     req = await ws.wait(lambda m: m["type"] == "permission_request")
-    assert req["tool"] == "mcp__boady__sync_to_device" and req["kind"] == "tool"
+    assert req["tool"] == "mcp__boardy__sync_to_device" and req["kind"] == "tool"
     await ws.send({"type": "permission_reply", "request_id": req["request_id"], "allow": False})
     end = await ws.wait(lambda m: m.get("kind") == "turn_end")
     assert end["result"]["subtype"] == "success" and outcome["res"].behavior == "deny"
@@ -228,9 +228,9 @@ async def test_create_project_chat_and_permission(env, fake_client):
     opts = fake_client.instances[-1].options
     assert opts.setting_sources == []
     append = opts.system_prompt["append"]
-    assert "boady" in append and "Project CLAUDE.md" in append and "virtual board" in append
+    assert "boardy" in append and "Project CLAUDE.md" in append and "virtual board" in append
     assert opts.session_id == app.table.get(pid).session_id and opts.resume is None
-    assert "boady" in opts.mcp_servers
+    assert "boardy" in opts.mcp_servers
 
 
 async def test_pending_permission_resent_on_reconnect(env, fake_client):
@@ -259,7 +259,7 @@ async def test_interrupt_denies_pending_and_calls_client(env, fake_client):
     outcome = {}
 
     async def script(c, text):
-        outcome["res"] = await c.options.can_use_tool("mcp__boady__sync_to_device", {}, None)
+        outcome["res"] = await c.options.can_use_tool("mcp__boardy__sync_to_device", {}, None)
 
     fake_client.script = script
     ws = await connect(client, app.token)
@@ -393,7 +393,7 @@ async def test_a_circuitpython_board_changes_nothing_until_its_filesystem_step(e
 async def test_a_failed_github_repository_is_reported_in_the_chat(env, fake_client, monkeypatch):
     """Code review #12: the project page unmounts once the project is open, so the
     GitHub error must reach the chat."""
-    from boady import projects
+    from boardy import projects
 
     async def no_gh(root, name, private=True):
         raise projects.ProjectError("gh_missing: gh is not installed")
@@ -448,13 +448,13 @@ async def test_select_refuses_another_runtime(env):
 
 
 @pytest.mark.parametrize("how", ["resume", "uid", "select"])
-async def test_board_checked_against_boady_json_itself(env, how):
+async def test_board_checked_against_boardy_json_itself(env, how):
     """Code review #49: the table only caches the type; a pulled commit that changed
-    boady.json must not open the project on a board with the other runtime."""
+    boardy.json must not open the project on a board with the other runtime."""
     app, client = env
     ws = await connect(client, app.token)
     pid = await board_and_project(ws, "p")
-    (app.project.path / "boady.json").write_text('{"type": "micropython"}')
+    (app.project.path / "boardy.json").write_text('{"type": "micropython"}')
     if how != "resume":
         await app.close_project()  # e.g. a restart of the backend
     await ws.send({"type": "device.detached"})
@@ -573,7 +573,7 @@ async def test_pairing_reset(env):
 
 async def test_action_result_goes_to_the_asking_window(env, monkeypatch):
     """Review 2, finding 7: a slow action finishing after a reload is not delivered to the new window."""
-    from boady import projects
+    from boardy import projects
 
     app, client = env
     gate = asyncio.Event()

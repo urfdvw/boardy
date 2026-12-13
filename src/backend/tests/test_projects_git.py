@@ -4,15 +4,15 @@ import subprocess
 
 import pytest
 
-from boady import gitops, projects
-from boady.project_table import ProjectTable
+from boardy import gitops, projects
+from boardy.project_table import ProjectTable
 
 
 async def test_create_skeleton(tmp_path):
     root = await projects.create(tmp_path, "blinky", "circuitpython")
-    for f in ["boady.json", "CLAUDE.md", "DESIGN.md", "README.md", "src/CIRCUIT.md", "src/code.py"]:
+    for f in ["boardy.json", "CLAUDE.md", "DESIGN.md", "README.md", "src/CIRCUIT.md", "src/code.py"]:
         assert (root / f).is_file(), f
-    assert json.loads((root / "boady.json").read_text()) == {"type": "circuitpython"}
+    assert json.loads((root / "boardy.json").read_text()) == {"type": "circuitpython"}
     assert "blinky" in (root / "CLAUDE.md").read_text()
     assert not (root / ".gitignore").exists()
     assert await gitops.status(root) == []
@@ -43,7 +43,7 @@ async def test_git_status_diff_commit(tmp_path):
     h = await gitops.commit(root, "change code")
     assert len(h) == 40
     log = await gitops.log(root)
-    assert [c["subject"] for c in log] == ["change code", "Create boady project"]
+    assert [c["subject"] for c in log] == ["change code", "Create boardy project"]
     assert await gitops.status(root) == []
 
 
@@ -60,7 +60,7 @@ async def test_push_to_bare_remote(tmp_path):
     subprocess.run(["git", "remote", "add", "origin", str(bare)], cwd=root, check=True)
     await gitops.push(root)
     out = subprocess.run(["git", "log", "--oneline", "main"], cwd=bare, capture_output=True, text=True).stdout
-    assert "Create boady project" in out
+    assert "Create boardy project" in out
 
 
 async def _make_source_repo(tmp_path, with_type: bool):
@@ -68,14 +68,14 @@ async def _make_source_repo(tmp_path, with_type: bool):
     (src / "src").mkdir(parents=True)
     (src / "src" / "code.py").write_text("import board\n")
     if with_type:
-        (src / "boady.json").write_text('{"type": "circuitpython"}')
+        (src / "boardy.json").write_text('{"type": "circuitpython"}')
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=src, check=True)
     subprocess.run(["git", "add", "-A"], cwd=src, check=True)
     subprocess.run(["git", "commit", "-qm", "init"], cwd=src, check=True)
     return src
 
 
-async def test_clone_with_boady_json(tmp_path):
+async def test_clone_with_boardy_json(tmp_path):
     src = await _make_source_repo(tmp_path, True)
     pdir = tmp_path / "projects"
     pdir.mkdir()
@@ -84,19 +84,19 @@ async def test_clone_with_boady_json(tmp_path):
     assert await gitops.status(root) == []  # nothing is added to a clone (D51)
 
 
-async def test_clone_only_accepts_boady_projects_of_the_boards_runtime(tmp_path):
-    """D51: no boady.json, or another runtime than the connected board's: refused."""
+async def test_clone_only_accepts_boardy_projects_of_the_boards_runtime(tmp_path):
+    """D51: no boardy.json, or another runtime than the connected board's: refused."""
     pdir = tmp_path / "projects"
     pdir.mkdir()
     plain = await _make_source_repo(tmp_path, False)
-    with pytest.raises(projects.ProjectError, match="not_a_boady_project"):
+    with pytest.raises(projects.ProjectError, match="not_a_boardy_project"):
         await projects.clone(pdir, str(plain), set(), "circuitpython")
     assert not (pdir / "source").exists()
-    boady = await _make_source_repo(tmp_path / "b", True)
+    boardy = await _make_source_repo(tmp_path / "b", True)
     with pytest.raises(projects.ProjectError, match="type_mismatch"):
-        await projects.clone(pdir, str(boady), set(), "micropython")
+        await projects.clone(pdir, str(boardy), set(), "micropython")
     assert not (pdir / "source").exists()
-    root, name, t = await projects.clone(pdir, str(boady), {"source"}, "circuitpython")
+    root, name, t = await projects.clone(pdir, str(boardy), {"source"}, "circuitpython")
     assert name == "source-2" and t == "circuitpython"
 
 
@@ -178,7 +178,7 @@ async def test_clone_with_src_symlink_is_unfit(tmp_path):
     src = tmp_path / "source"
     src.mkdir()
     (src / "src").symlink_to("/tmp")
-    (src / "boady.json").write_text('{"type": "circuitpython"}')
+    (src / "boardy.json").write_text('{"type": "circuitpython"}')
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=src, check=True)
     subprocess.run(["git", "add", "-A"], cwd=src, check=True)
     subprocess.run(["git", "commit", "-qm", "init"], cwd=src, check=True)
@@ -190,19 +190,19 @@ async def test_clone_with_src_symlink_is_unfit(tmp_path):
 
 
 
-async def test_boady_json_through_a_link_is_neither_read_nor_written(tmp_path):
+async def test_boardy_json_through_a_link_is_neither_read_nor_written(tmp_path):
     """Review 9, finding 1: the first connection must not rewrite a file outside the project."""
     root = tmp_path / "proj"
     root.mkdir()
     outside = tmp_path / "outside.json"
     outside.write_text(json.dumps({"type": "circuitpython"}))
-    (root / "boady.json").symlink_to(outside)
+    (root / "boardy.json").symlink_to(outside)
     assert projects.read_type(root) is None
     with pytest.raises(projects.ProjectError, match="unsafe_project_file"):
         projects.write_type(root, "micropython")
     assert json.loads(outside.read_text()) == {"type": "circuitpython"}
-    (root / "boady.json").unlink()
-    (root / "boady.json").symlink_to(tmp_path / "dangling.json")  # a write would create it
+    (root / "boardy.json").unlink()
+    (root / "boardy.json").symlink_to(tmp_path / "dangling.json")  # a write would create it
     with pytest.raises(projects.ProjectError):
         projects.write_type(root, "micropython")
     assert not (tmp_path / "dangling.json").exists()
@@ -214,7 +214,7 @@ async def test_clone_refuses_linked_metadata(tmp_path):
     src = tmp_path / "linked"
     (src / "src").mkdir(parents=True)
     (src / "src" / "code.py").write_text("x")
-    (src / "boady.json").write_text(json.dumps({"type": "circuitpython"}))
+    (src / "boardy.json").write_text(json.dumps({"type": "circuitpython"}))
     (src / "CLAUDE.md").symlink_to(outside)
     for cmd in (["git", "init", "-q", "-b", "main"], ["git", "add", "-A"], ["git", "commit", "-qm", "init"]):
         subprocess.run(cmd, cwd=src, check=True)
@@ -227,7 +227,7 @@ async def test_clone_refuses_linked_metadata(tmp_path):
 
 
 async def test_file_names_are_never_pathspecs(tmp_path):
-    """Review 15: boady's git commands take file names literally (':code.py' is not code.py,
+    """Review 15: boardy's git commands take file names literally (':code.py' is not code.py,
     '[ab].py' is not a.py and b.py)."""
     repo = tmp_path / "r"
     repo.mkdir()
@@ -244,7 +244,7 @@ async def test_file_names_are_never_pathspecs(tmp_path):
 
 
 async def _remote_pair(tmp_path):
-    """A bare remote with one boady project cloned twice (two machines)."""
+    """A bare remote with one boardy project cloned twice (two machines)."""
     bare = tmp_path / "remote.git"
     seed = await projects.create(tmp_path / "seed", "p", "circuitpython")
     subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(bare)], check=True)

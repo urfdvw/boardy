@@ -185,7 +185,7 @@ export class GPIOPin {
   }
 
   get inputValue() {
-    // boady: the input buffer sees the pad, which carries the chip's own output when the
+    // boardy: the input buffer sees the pad, which carries the chip's own output when the
     // output is enabled (RP2040 datasheet 2.19.1); upstream read only the outside value, so
     // firmware reading back an output pin (p.value, p.value = not p.value) got a wrong level.
     return applyOverride(this.padLevel && this.inputEnable, this.inputOverride);
@@ -243,13 +243,13 @@ export class GPIOPin {
     this.applyInputValue(value);
   }
 
-  /** boady: stop driving the pin from outside (a released button); the pulls decide again. */
+  /** boardy: stop driving the pin from outside (a released button); the pulls decide again. */
   releaseInput() {
     this.driven = false;
     this.applyInputValue(this.effectiveRawInputValue);
   }
 
-  /** boady: the pad's electrical level: the chip's output when enabled, else the input side. */
+  /** boardy: the pad's electrical level: the chip's output when enabled, else the input side. */
   get padLevel() {
     return this.outputEnable ? this.outputValue : this.effectiveRawInputValue;
   }

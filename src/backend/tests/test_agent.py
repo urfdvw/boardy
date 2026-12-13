@@ -5,10 +5,10 @@ import json
 
 import pytest
 
-from boady import agent as agent_mod
-from boady import projects
-from boady.agent import AgentClosed, AgentSession
-from boady.project_table import Project
+from boardy import agent as agent_mod
+from boardy import projects
+from boardy.agent import AgentClosed, AgentSession
+from boardy.project_table import Project
 
 
 @pytest.fixture
@@ -178,7 +178,7 @@ async def test_a_message_sent_while_the_ended_client_shuts_is_not_ended(project)
 
 
 async def test_claude_md_through_a_link_is_not_loaded(project, tmp_path):
-    """Review 9, finding 1: reading it through Read would need approval; boady must not load it silently."""
+    """Review 9, finding 1: reading it through Read would need approval; boardy must not load it silently."""
     secret = tmp_path / "outside.txt"
     secret.write_text("SECRET outside the project")
     (project.path / "CLAUDE.md").unlink()

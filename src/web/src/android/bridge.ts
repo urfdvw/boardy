@@ -1,6 +1,6 @@
 /**
  * The APK's native side (src/android), reached through the WebMessage channel the app
- * injects as `boadyNative` (only for the backend's origin). Requests are
+ * injects as `boardyNative` (only for the backend's origin). Requests are
  * `{id, op, args}` → `{id, ok, result | error}`; native events are `{event, ...}`.
  * In desktop Chrome there is no such object and everything here stays unused.
  */
@@ -68,7 +68,7 @@ let bridge: NativeBridge | null | undefined;
 /** The native bridge in the APK, or null in a browser. */
 export function androidBridge(): NativeBridge | null {
   if (bridge === undefined) {
-    const ch = typeof window !== "undefined" ? ((window as any).boadyNative as NativeChannel | undefined) : undefined;
+    const ch = typeof window !== "undefined" ? ((window as any).boardyNative as NativeChannel | undefined) : undefined;
     bridge = ch ? new NativeBridge(ch) : null;
   }
   return bridge;

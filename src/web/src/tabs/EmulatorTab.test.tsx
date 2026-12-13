@@ -96,7 +96,7 @@ describe("Emulator tab in a DOM", () => {
     press();
     expect(f.calls).toEqual([[14, true], [14, null]]); // off again
     press();
-    const saved = JSON.parse(window.localStorage.getItem("boady.emulatorParts.vb-dom")!);
+    const saved = JSON.parse(window.localStorage.getItem("boardy.emulatorParts.vb-dom")!);
     expect(saved).toEqual({ parts: { 14: { button: "toggle", drive: "high", led: "activeHigh" } }, on: [14] });
     // LED lit on low: GP14 is high in the fake pins, so its LED goes dark
     const leds = () => [...host.querySelectorAll(".emu-led")].filter((e) => e.closest("g")?.textContent?.includes("GP14"));

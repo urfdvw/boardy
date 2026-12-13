@@ -1,6 +1,6 @@
 import asyncio
 
-from boady.ringbuffer import RingBuffer
+from boardy.ringbuffer import RingBuffer
 
 
 async def test_cursor_and_since():

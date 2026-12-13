@@ -1,5 +1,5 @@
 /**
- * The page inside the boady APK (src/android): install the native-backed Web Serial and
+ * The page inside the boardy APK (src/android): install the native-backed Web Serial and
  * File System Access shims before the hardware layer starts, and pass app events on.
  */
 import { androidBridge, isAndroidApp } from "./bridge";
@@ -19,7 +19,7 @@ export function installAndroid(): boolean {
 
 /**
  * The launcher dot (spec「对话角标」in the APK): a notification when a turn ends or an approval
- * waits while boady is in the background. In the foreground the tab badge is enough.
+ * waits while boardy is in the background. In the foreground the tab badge is enough.
  */
 export function notifyInBackground(kind: "turn_end" | "approval"): void {
   const b = androidBridge();

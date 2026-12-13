@@ -1,6 +1,6 @@
 /// <reference types="node" />
 /**
- * boady's hardware layer against an emulated Raspberry Pi Pico running the
+ * boardy's hardware layer against an emulated Raspberry Pi Pico running the
  * official MicroPython and CircuitPython firmware (vendored rp2040js).
  * Same code path as a real board: DeviceManager -> SerialLink -> USB CDC.
  */
@@ -96,10 +96,10 @@ for (const runtime of ["micropython", "circuitpython"] as const) {
     }
     /** wait_for stops at the first marker: it must be the executed result, not the echoed command. */
     function stopsAtResult(text: string, prefix: string) {
-      const first = text.indexOf("BOADY_END");
+      const first = text.indexOf("BOARDY_END");
       const line = text.search(new RegExp(`(^|\\n)${prefix} `));
       expect(line, JSON.stringify(text)).toBeGreaterThanOrEqual(0);
-      expect(first, `first BOADY_END is in the echo: ${JSON.stringify(text)}`).toBeGreaterThan(line);
+      expect(first, `first BOARDY_END is in the echo: ${JSON.stringify(text)}`).toBeGreaterThan(line);
     }
     const type = (s: string) => dm.handle("serial.write", { port: "repl", data: s }, new AbortController().signal);
     const signal = () => new AbortController().signal;
@@ -141,21 +141,21 @@ for (const runtime of ["micropython", "circuitpython"] as const) {
       }
       await waitFor(">>> ", at);
       // Same procedure as the prompt: write the line, then read_repl(since=cursor,
-      // wait_for="BOADY_END") returns the text at the moment the marker first appears.
+      // wait_for="BOARDY_END") returns the text at the moment the marker first appears.
       at = stream().length;
       await type(rt + "\r");
-      const rtText = await readRepl(at, "BOADY_END");
-      stopsAtResult(rtText, "BOADY_RT");
-      const m = rtText.match(/^BOADY_RT (\w+) (\d+\.\d+\.\d+) (\d+) BOADY_END\r?$/m);
+      const rtText = await readRepl(at, "BOARDY_END");
+      stopsAtResult(rtText, "BOARDY_RT");
+      const m = rtText.match(/^BOARDY_RT (\w+) (\d+\.\d+\.\d+) (\d+) BOARDY_END\r?$/m);
       expect(m, JSON.stringify(rtText)).not.toBeNull();
       expect(m![1]).toBe(runtime);
       await waitFor(">>> ", at + rt.length);
       at = stream().length;
       const uidCmd = runtime === "circuitpython" ? cpUid : mpUid;
       await type(uidCmd + "\r");
-      const uidText = await readRepl(at, "BOADY_END");
-      stopsAtResult(uidText, "BOADY_UID");
-      expect(uidText).toMatch(/^BOADY_UID DE6118804B2E3C2F BOADY_END\r?$/m);
+      const uidText = await readRepl(at, "BOARDY_END");
+      stopsAtResult(uidText, "BOARDY_UID");
+      expect(uidText).toMatch(/^BOARDY_UID DE6118804B2E3C2F BOARDY_END\r?$/m);
       await waitFor(">>> ", at + uidCmd.length);
       state.device.uid = "DE6118804B2E3C2F";
     }, 60000);
@@ -182,23 +182,23 @@ for (const runtime of ["micropython", "circuitpython"] as const) {
     }, 60000);
 
     if (runtime === "micropython") {
-      it("the /.boady_id fallback creates one ID and keeps it", async () => {
+      it("the /.boardy_id fallback creates one ID and keeps it", async () => {
         const fallback = identifyCommands()[3];
-        expect(fallback).toContain("/.boady_id");
+        expect(fallback).toContain("/.boardy_id");
         const ids: string[] = [];
         for (let i = 0; i < 2; i++) {
           const at = stream().length;
           await type(fallback + "\r");
-          const text = await readRepl(at, "BOADY_END");
-          stopsAtResult(text, "BOADY_UID");
-          const m = text.match(/^BOADY_UID ([0-9A-F]{32}) BOADY_END\r?$/m);
+          const text = await readRepl(at, "BOARDY_END");
+          stopsAtResult(text, "BOARDY_UID");
+          const m = text.match(/^BOARDY_UID ([0-9A-F]{32}) BOARDY_END\r?$/m);
           expect(m, JSON.stringify(text)).not.toBeNull();
           ids.push(m![1]);
           await waitFor(">>> ", at + fallback.length);
         }
         expect(ids[1]).toBe(ids[0]);
         const at = stream().length;
-        await type("import os;os.remove('/.boady_id')\r");
+        await type("import os;os.remove('/.boardy_id')\r");
         await waitFor(">>> ", at + 10);
       }, 60000);
     }
@@ -212,11 +212,11 @@ for (const runtime of ["micropython", "circuitpython"] as const) {
     it("reads and saves files through the raw REPL", async () => {
       const bin = new Uint8Array(700).map((_, i) => (i * 37) & 0xff);
       const files: Record<string, Uint8Array> = {
-        [runtime === "circuitpython" ? "code.py" : "main.py"]: utf8("print('synced by boady')\n"),
+        [runtime === "circuitpython" ? "code.py" : "main.py"]: utf8("print('synced by boardy')\n"),
         "lib/helper.py": utf8("X = 1\n"),
         "data/blob.bin": bin,
       };
-      // like boady: read the board into the mirror first, then save files to it
+      // like boardy: read the board into the mirror first, then save files to it
       const first = await dm.handle("fs.read_all", {}, signal());
       if (runtime === "circuitpython") expect(fromUtf8(fromBase64(first.files["boot_out.txt"]))).toContain("UID:DE6118804B2E3C2F");
       const manifest: Record<string, string> = {};
@@ -233,11 +233,11 @@ for (const runtime of ["micropython", "circuitpython"] as const) {
       // the backend sees sync markers, never raw REPL protocol bytes
       await sleep(100); // serial data reaches the backend in 30 ms batches
       const during = stream().slice(at);
-      expect(during).toContain("[boady: syncing files…]");
-      expect(during).toContain("[boady: sync finished]");
+      expect(during).toContain("[boardy: syncing files…]");
+      expect(during).toContain("[boardy: sync finished]");
       expect(during).not.toContain("raw REPL; CTRL-B to exit");
 
-      if (runtime === "circuitpython") await waitFor("synced by boady", at, 60000); // soft reload ran code.py
+      if (runtime === "circuitpython") await waitFor("synced by boardy", at, 60000); // soft reload ran code.py
 
       // refresh: files whose hash the backend already knows are not transferred
       const known = { ...manifest, "lib/helper.py": "0".repeat(64) };
@@ -492,7 +492,7 @@ for (const runtime of ["micropython", "circuitpython"] as const) {
         await waitFor(">>> ", at);
         at = stream().length;
         await type("\x04");
-        await waitFor("synced by boady", at, 30000);
+        await waitFor("synced by boardy", at, 30000);
       }, 60000);
     }
 

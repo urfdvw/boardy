@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from boady import libraries, proc
+from boardy import libraries, proc
 
 WRITER = (
     "import sys, time\n"
@@ -64,7 +64,7 @@ async def test_a_cancelled_micropython_install_stops_its_thread(tmp_path, monkey
     import json
     import threading
 
-    from boady import mip_mirror
+    from boardy import mip_mirror
 
     base = "https://example.org/pkg"
     served = {

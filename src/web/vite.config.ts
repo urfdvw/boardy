@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     // vendored emulator, compiled with its own tsconfig (see vendor/rp2040js/VENDOR.md)
-    alias: { "@vendor/rp2040js": decodeURIComponent(new URL("./vendor/rp2040js/boady-entry.ts", import.meta.url).pathname) },
+    alias: { "@vendor/rp2040js": decodeURIComponent(new URL("./vendor/rp2040js/boardy-entry.ts", import.meta.url).pathname) },
   },
   base: "./",
   build: {

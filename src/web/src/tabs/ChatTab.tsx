@@ -37,7 +37,7 @@ function summarize(input: any, root?: string): string {
 function ToolCard({ use, result, root }: { use: Extract<ChatItem, { kind: "tool_use" }>; result?: Extract<ChatItem, { kind: "tool_result" }>; root?: string }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const name = use.name.replace(/^mcp__boady__/, "");
+  const name = use.name.replace(/^mcp__boardy__/, "");
   return (
     <div className={`card tool ${result?.is_error ? "error" : ""}`}>
       <button className="card-head" onClick={() => setOpen(!open)}>
@@ -61,7 +61,7 @@ function PermissionCard({ item, backend }: { item: Extract<ChatItem, { kind: "pe
   const { t } = useI18n();
   const pending = item.status === "pending" && backend.pending.has(item.request_id);
   // D50: the only approval left is the agent saving to the board (write-protect level)
-  const tool = (item.tool || "").replace(/^mcp__boady__/, "");
+  const tool = (item.tool || "").replace(/^mcp__boardy__/, "");
   const paths: string[] | null = Array.isArray(item.input?.paths) ? item.input.paths : null;
   const body =
     tool === "sync_to_device" ? (

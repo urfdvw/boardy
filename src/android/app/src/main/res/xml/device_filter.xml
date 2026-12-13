@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Boards that offer to open boady when plugged in: USB CDC (native USB boards) and the
+<!-- Boards that offer to open boardy when plugged in: USB CDC (native USB boards) and the
      common USB-serial chips (usb-serial-for-android's drivers). -->
 <resources>
     <usb-device class="2" />           <!-- CDC (communications) device class -->

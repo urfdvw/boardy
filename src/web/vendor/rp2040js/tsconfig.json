@@ -13,5 +13,5 @@
     "noEmit": true,
     "types": []
   },
-  "include": ["src/**/*.ts", "boady-entry.ts", "node-shim.d.ts"]
+  "include": ["src/**/*.ts", "boardy-entry.ts", "node-shim.d.ts"]
 }

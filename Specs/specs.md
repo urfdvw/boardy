@@ -1,8 +1,10 @@
-# boady — 架构 Spec
+# boardy — 架构 Spec
 
 Nov 21, 2026 · @River
 
 ## 概述
+
+项目名统一为 **boardy**：dev board + 人格化的 -y（主人更正，2026-12-12）。代码标识符、配置、包名、文档和发布产物均使用此拼写。
 
 本工具让用户在手机（以及电脑）上用 Claude Code 做 CircuitPython 和 MicroPython 的 agent coding：Claude Code 跑在后端，前端负责对话界面和 USB 板子连接，登录使用 Claude 订阅账号，不需要 API key。电脑和手机共用同一套前端和同一个后端，只维护一套逻辑。
 
@@ -71,7 +73,7 @@ Nov 21, 2026 · @River
 - **写入保护**：只有 agent 发起的「保存」（本地 git 写到单片机，即 `sync_to_device`）需要批准；其余一律放行，包括从单片机读取、刷新镜像、不保存（用镜像覆盖本地）、REPL 读写、库管理与全部 git 操作。
 - **用户发起的操作一律不需要批准**：界面上的任何按钮都不弹审批（保存、不保存、刷新、git 操作、库管理等）。
 - **默认与范围**：新项目默认写入保护；档位按项目记在项目表里；切换立即生效，不需要重启会话。
-- **项目以外一律拒绝**：agent 只能使用文件工具、git 与 boady 的 MCP 工具，作用范围限于本地 git。以下情况两档都直接拒绝，不弹审批：路径在项目目录以外；git 以外的 Bash 命令；Bash 中的管道、重定向、命令串联或命令替换；git 全局选项（如 `-C`、`-c`）及会写文件或执行程序的选项；修改 git 配置；写入 `.git` 目录。
+- **项目以外一律拒绝**：agent 只能使用文件工具、git 与 boardy 的 MCP 工具，作用范围限于本地 git。以下情况两档都直接拒绝，不弹审批：路径在项目目录以外；git 以外的 Bash 命令；Bash 中的管道、重定向、命令串联或命令替换；git 全局选项（如 `-C`、`-c`）及会写文件或执行程序的选项；修改 git 配置；写入 `.git` 目录。
 - **实现层次**：静态工具清单（只开放上述工具）；PreToolUse hook 负责"项目以外"的硬拒绝与审计日志；`can_use_tool` 只在写入保护档、agent 调用 `sync_to_device` 时向前端发审批卡，其余一律放行。
 - 代码文件只通过保存（`sync_to_device`）上板；经 REPL 修改板上文件的风险由系统提示约束。
 
@@ -88,7 +90,7 @@ MCP 只提供抽象过的文件与串口接口：项目类型（CircuitPython / 
 | 设备识别 | 上报板子插拔与 USB 描述符；虚拟板子直接上报建立时记下的 UID、运行时与版本 | 真实板子启动识别调用，由 agent 经 REPL 认出板子；查项目表 |
 | MCP | 不接触 | 把上面的能力包装成 MCP 工具，直接提供给 agent（Claude Code）调用 |
 
-**MCP 工具（服务名 boady）**
+**MCP 工具（服务名 boardy）**
 
 | 工具 | 参数 | 返回 | 说明 |
 | --- | --- | --- | --- |
@@ -117,13 +119,13 @@ MCP 只提供抽象过的文件与串口接口：项目类型（CircuitPython / 
 
 ## 项目类型
 
-项目类型只有 CircuitPython 与 MicroPython 两种，由项目仓库根目录的配置文件 `boady.json` 决定（如 `{"type": "circuitpython"}`），这是项目类型的唯一依据。
+项目类型只有 CircuitPython 与 MicroPython 两种，由项目仓库根目录的配置文件 `boardy.json` 决定（如 `{"type": "circuitpython"}`），这是项目类型的唯一依据。
 
-- 创建项目时设定：新建时取已连接板子的运行时，克隆时取仓库里的 `boady.json`（须与已连接板子的运行时一致）。之后不能更改；一个项目内不会混用两种类型。
+- 创建项目时设定：新建时取已连接板子的运行时，克隆时取仓库里的 `boardy.json`（须与已连接板子的运行时一致）。之后不能更改；一个项目内不会混用两种类型。
 - Python 壳与 agent 都直接读取这个文件；后端项目表里的类型只是它的缓存。
 - 前端按类型选择文件读写逻辑。
-- 克隆只接受 boady 建立的项目：仓库根目录没有 `boady.json`，或其类型与已连接板子的运行时不一致，克隆失败（主人决定，2026-12-02，取代由 agent 判断类型与补齐文档的做法）。
-- 连接板子后，若 agent 认出的运行时与 `boady.json` 不一致，立即终止所有进程（agent 的运行与全部硬件操作）并提醒用户，然后回到引导页，让用户换一个项目或新建项目。
+- 克隆只接受 boardy 建立的项目：仓库根目录没有 `boardy.json`，或其类型与已连接板子的运行时不一致，克隆失败（主人决定，2026-12-02，取代由 agent 判断类型与补齐文档的做法）。
+- 连接板子后，若 agent 认出的运行时与 `boardy.json` 不一致，立即终止所有进程（agent 的运行与全部硬件操作）并提醒用户，然后回到引导页，让用户换一个项目或新建项目。
 - 不区分真实板子与虚拟板子：虚拟板子就是一块板子，项目只按 UID 绑定板子（主人决定，2026-12-02，取代原「板子种类」与「测试项目」）。
 
 | 影响范围 | CircuitPython | MicroPython |
@@ -147,7 +149,7 @@ REPL 串口的读写两种类型完全相同；唯一差别是数据串口通常
 │   ├── code.py / main.py 等 Python 代码
 │   ├── lib/        # 库
 │   └── CIRCUIT.md  # 硬件设计、接口、外设
-├── boady.json      # 项目配置：项目类型（创建项目时设定，不可更改）
+├── boardy.json      # 项目配置：项目类型（创建项目时设定，不可更改）
 ├── CLAUDE.md       # 参考资料链接、单片机项目的通用工作方式
 ├── DESIGN.md       # 项目目标、设计理念、项目架构
 └── README.md       # 项目概要、版本依赖、如何用 agent 工具开发
@@ -156,7 +158,7 @@ REPL 串口的读写两种类型完全相同；唯一差别是数据串口通常
 **约定**
 
 - Claude Code 的 cwd 是项目根目录，启动时自动读取 CLAUDE.md；保存、circup `--path`、mpremote mip 都只作用于本地 git 的 `src/`。镜像不在仓库里。
-- 项目类型只记在 `boady.json`。项目 CLAUDE.md 只写参考资料链接与单片机项目的通用工作方式（如先在 REPL 里测试，再写进代码），并指向 `boady.json`。关于 boady 的 MCP 工具、同步与 git 规则等 App 自身的内容不写在这里，而是放在 boady 的 `src/prompts/` 中，由后端作为系统提示注入，随 boady 升级而更新。
+- 项目类型只记在 `boardy.json`。项目 CLAUDE.md 只写参考资料链接与单片机项目的通用工作方式（如先在 REPL 里测试，再写进代码），并指向 `boardy.json`。关于 boardy 的 MCP 工具、同步与 git 规则等 App 自身的内容不写在这里，而是放在 boardy 的 `src/prompts/` 中，由后端作为系统提示注入，随 boardy 升级而更新。
 - CIRCUIT.md 放在 `src/` 里，会随代码一起写入板子，硬件说明跟着板子走；代价是占用一点闪存。
 - 不设 `.gitignore`：`src/` 里的全部文件都入库，包括 `src/lib/`，保证任一版本检出后即可原样保存到板子。`boot_out.txt` 由固件生成，只存在于板上与镜像中，不需要入库，也不参与保存。操作系统生成的系统文件与 ID 文件不同步。
 - 新建项目时生成全部四个文档的骨架，由 agent 与用户在开发中共同维护。
@@ -173,7 +175,7 @@ REPL 串口的读写两种类型完全相同；唯一差别是数据串口通常
 **虚拟板子**
 
 - 在项目之外建立与删除，管理入口在连接板子时的虚拟板子列表里（列表里有「新建」按钮；删除需确认）。
-- 每块虚拟板子建立时产生自己的机器 ID（即它的 UID），并虚拟烧录 CircuitPython 或 MicroPython：默认用 boady 内置的固件版本，也接受用户提供的 UF2（检查 UF2 格式与 RP2040 family id；上传时由用户选定它是 CircuitPython 还是 MicroPython）。建立后不重新烧录；要换固件就删除重建。虚拟板子的 UID、运行时与固件版本在建立时就已知，连接时不做识别调用。
+- 每块虚拟板子建立时产生自己的机器 ID（即它的 UID），并虚拟烧录 CircuitPython 或 MicroPython：默认用 boardy 内置的固件版本，也接受用户提供的 UF2（检查 UF2 格式与 RP2040 family id；上传时由用户选定它是 CircuitPython 还是 MicroPython）。建立后不重新烧录；要换固件就删除重建。虚拟板子的 UID、运行时与固件版本在建立时就已知，连接时不做识别调用。
 - 建立后放在系统里备用；各自的文件系统相互独立，最大程度模拟真实硬件（rp2040js 模拟的 Raspberry Pi Pico，见「前端与 UI 职责 / 运行形态」）。
 - 存在前端（浏览器 / WebView 的 IndexedDB），不在后端；不考虑在浏览器与 APK 之间迁移。
 - 引脚上的虚拟指示灯与按键的设置跟着虚拟板子走。
@@ -182,16 +184,16 @@ REPL 串口的读写两种类型完全相同；唯一差别是数据串口通常
 
 - 认出板子由 agent 直接从 REPL 完成，不依赖前端的文件逻辑，也不需要预先知道项目类型。
 - **CircuitPython**：读 `microcontroller.cpu.uid`（与 `boot_out.txt` 中 `UID:` 一行相同，如 `4150325537323115`）。`Board ID:` 是板子型号，不用于区分板子。
-- **MicroPython**：读 `machine.unique_id()`（多数移植支持）；不支持时由 agent 经 REPL 在板子根目录写入 ID 文件 `/.boady_id`（内容为 UUID）。
+- **MicroPython**：读 `machine.unique_id()`（多数移植支持）；不支持时由 agent 经 REPL 在板子根目录写入 ID 文件 `/.boardy_id`（内容为 UUID）。
 - 同时读出运行时类型（`sys.implementation.name`）与 `.mpy` 版本。
 - 不依赖 USB 序列号：转串口芯片板子的 USB 序列号属于转串口芯片，而且常常没有。
 - ID 文件不参与同步，也不入库。
 
-**识别调用**（只用于真实板子；虚拟板子的数据在建立时就已知）：真实板子连接后，后端启动一次独立的一次性 agent 调用（不使用任何项目的会话，只开放 `read_repl` / `write_repl`），要求按固定格式返回 UID、运行时类型与 `.mpy` 版本。后端据此查项目表；项目确定后，前端按 `boady.json` 启用对应的文件读写逻辑。若识别出的运行时与项目的 `boady.json` 不一致，立即终止所有进程并提醒用户，然后回到引导页。
+**识别调用**（只用于真实板子；虚拟板子的数据在建立时就已知）：真实板子连接后，后端启动一次独立的一次性 agent 调用（不使用任何项目的会话，只开放 `read_repl` / `write_repl`），要求按固定格式返回 UID、运行时类型与 `.mpy` 版本。后端据此查项目表；项目确定后，前端按 `boardy.json` 启用对应的文件读写逻辑。若识别出的运行时与项目的 `boardy.json` 不一致，立即终止所有进程并提醒用户，然后回到引导页。
 
 **项目表**
 
-后端在自己的数据目录（不在任何项目仓库内）持久保存每个项目的 `{ 项目目录, 项目类型（boady.json 的缓存）, Claude session id, 板子 UID（未连接过则为空）, .mpy 版本（MicroPython，连接时读取 sys.implementation._mpy）}`。
+后端在自己的数据目录（不在任何项目仓库内）持久保存每个项目的 `{ 项目目录, 项目类型（boardy.json 的缓存）, Claude session id, 板子 UID（未连接过则为空）, .mpy 版本（MicroPython，连接时读取 sys.implementation._mpy）}`。
 
 - **session id 在项目创建时产生，永久保存**：新建或克隆项目时立即建立 Claude 会话并记录 session id；此后每次打开项目都用它以 `resume` 恢复。一个项目只有这一个会话，不增加也不减少；后端重启、前端断开、手机重启后都不能丢失。
 - **绑定板子**：创建项目时已连接的板子，其 UID 写入该项目。在引导页从列表打开已有项目时，项目改为绑定当前连接的板子（用户明确的选择）。
@@ -223,7 +225,7 @@ REPL 串口的读写两种类型完全相同；唯一差别是数据串口通常
 新建、克隆和选择项目都在独立的引导页完成，不在标签 UI 里，此时已连着一块板子。创建项目只支持两条路：
 
 1. **新建**：App 从空白创建本地 git 项目（类型取板子的运行时，按项目文件结构生成骨架）；可选推送到 GitHub，推送时由 App 用 `gh repo create` 创建远端仓库（默认私有）。
-2. **克隆**：克隆一个 boady 建立的项目仓库（见「项目类型」）。
+2. **克隆**：克隆一个 boardy 建立的项目仓库（见「项目类型」）。
 
 **初次同步**：新建或克隆完成时问一次要不要同步、哪个方向——板子 → 本地（全部不保存）、本地 → 板子（全部保存），或暂不同步（留作未保存）。逻辑复用「文件工作流」的保存与不保存；之后不再问。
 
@@ -371,7 +373,7 @@ REPL 串口的读写两种类型完全相同；唯一差别是数据串口通常
 **同步范围**：本地 `src/` 对应板子根目录，全部文件都参与比较与保存（包括 `lib/`）。例外：
 
 - 各系统在 U 盘上生成的系统文件双向都不同步（不读入镜像、保存时不发送，也不删除板上的）：macOS 的 `.DS_Store`、`._*`、`.Trashes`、`.fseventsd`、`.Spotlight-V100`、`.TemporaryItems`、`.metadata_never_index` 一类；Linux 回收站 `.Trash-<uid>`（如 `.Trash-1000`）；Windows 的 `System Volume Information`、`$RECYCLE.BIN`、`Thumbs.db`、`desktop.ini`；Android 的 `LOST.DIR`。完整列表只有一份（`src/shared/sync_exclude.json`），前后端共用。
-- MicroPython 板子的 ID 文件（`/.boady_id`）不同步：它代表物理板子，如果随项目进入仓库，把项目同步到另一块板子时会把身份一起复制。
+- MicroPython 板子的 ID 文件（`/.boardy_id`）不同步：它代表物理板子，如果随项目进入仓库，把项目同步到另一块板子时会把身份一起复制。
 - `boot_out.txt` 由固件生成：读入镜像（库管理要用），但不算未保存，保存时既不写入也不删除。
 
 ## 设备连接
@@ -431,14 +433,14 @@ REPL 串口的读写两种类型完全相同；唯一差别是数据串口通常
 
 第一步：用户在 Pixel 的 Linux 终端里执行一行命令安装，之后手动启动后端；登录在前端完成。（主人决定，2026-12-04：后端从 Termux 改到 Linux 终端；安装脚本不安装 Claude Code；后端保持简单，接受手动启动。）
 
-**一行安装**：`curl -fsSL https://raw.githubusercontent.com/urfdvw/boady/main/install.sh | bash`
+**一行安装**：`curl -fsSL https://raw.githubusercontent.com/urfdvw/boardy/main/install.sh | bash`
 
-1. 安装系统依赖（Debian：`apt` 装 python3、python3-venv、git、gh、qrencode；macOS 只检查），并克隆 boady 仓库（公开）到 `~/boady`；已克隆则更新
+1. 安装系统依赖（Debian：`apt` 装 python3、python3-venv、git、gh、qrencode；macOS 只检查），并克隆 boardy 仓库（公开）到 `~/boardy`；已克隆则更新
 2. 检查 Claude Code：找不到 `claude` 只提示安装方式，不替用户安装
-3. 在 `~/boady/.venv` 中 pip 安装后端依赖；之后由 run.py 启动
+3. 在 `~/boardy/.venv` 中 pip 安装后端依赖；之后由 run.py 启动
 4. 生成配对 token，显示配对码与打开链接（装有 qrencode 时另显示二维码），并打印启动命令
 
-启动：在终端里运行 `~/boady/.venv/bin/python ~/boady/run.py`，停止用 Ctrl-C；不做开机自启，也不从前端启停。升级：再运行一次安装脚本（拉取代码、更新依赖），然后重启后端。
+启动：在终端里运行 `~/boardy/.venv/bin/python ~/boardy/run.py`，停止用 Ctrl-C；不做开机自启，也不从前端启停。升级：再运行一次安装脚本（拉取代码、更新依赖），然后重启后端。
 
 脚本办不到的：安装 APK；在第一次出现的端口转发通知中允许 8765 端口（Linux 终端为每个新监听的端口询问一次，之后记住）；Linux 终端的电池设置改为“不受限制”（前端引导）。
 
@@ -466,7 +468,7 @@ REPL 串口的读写两种类型完全相同；唯一差别是数据串口通常
 - **监听范围**：只绑定 localhost，电脑上同样如此。
 - **凭据**：Claude 长期 token 与 gh 凭据保存在后端，文件权限 600，从不发送给前端。
 - **订阅边界**：订阅登录只用于运行 Claude Code 本体，供用户本人使用；不把 token 交给其他 agent 框架，也不以产品形式向他人提供订阅登录。
-- **工具边界**：见「权限」——agent 只能在本地 git 内使用文件工具、git 与 boady 的 MCP 工具，项目以外的一切操作直接拒绝。
+- **工具边界**：见「权限」——agent 只能在本地 git 内使用文件工具、git 与 boardy 的 MCP 工具，项目以外的一切操作直接拒绝。
 
 ## 约束、风险与待定事项
 
@@ -489,14 +491,14 @@ REPL 串口的读写两种类型完全相同；唯一差别是数据串口通常
 - [x] Bash 白名单还是全部封装为工具：Bash 只运行 git，装库用 MCP 工具（D30、D50）
 - [x] APK 是否用 Capacitor，还是自建原生外壳 + WebView：自建（Java + androidx.webkit），网页由后端提供而非打包进 APK（D65）
 
-## 工具本身的项目：boady
+## 工具本身的项目：boardy
 
-本工具命名为 **boady: Your microcontroller coding buddy**，以 spec 驱动开发：本文即 `Specs/specs.md`，是唯一的事实来源。
+本工具命名为 **boardy: Your microcontroller coding buddy**，以 spec 驱动开发：本文即 `Specs/specs.md`，是唯一的事实来源。
 
 **仓库结构**
 
 ```
-boady/
+boardy/
 ├── README.md               # 对外介绍这个项目是做什么的；用户指南
 ├── CLAUDE.md               # agent 的工作方式；主要参考链接
 ├── Specs/
@@ -522,9 +524,9 @@ boady/
 - **提示词文件化**：所有提示词（包括两种项目的 CLAUDE.md 模板、系统提示）都存为 `src/prompts/` 下的 .md 文件，代码只引用文件，不写内联字符串。
 - **参考链接**：CLAUDE.md 列出 Claude Agent SDK、CircuitPython / MicroPython 文档、mpremote、circup、usb-serial-for-android、Web Serial 的文档入口。
 - **dist 体积**：当前不会超过 GitHub 单文件 100MB 的上限；任一文件接近 50MB（GitHub 警告线）时再评估。
-- **仓库公开**：boady 仓库公开，用户安装时直接克隆。
-- **提示词分层**：`src/prompts/` 存放两类内容——① 按项目类型区分的系统提示：boady 的 MCP 工具用法、运行时语义、同步与 git 规则，由后端启动会话时注入；② CircuitPython 与 MicroPython 两份项目 CLAUDE.md 模板，内容只有参考资料链接与单片机项目的通用工作方式。boady 自己的 CLAUDE.md 指明 `src/prompts/` 的路径。主人会把草稿放进 `Specs/`，实现时以草稿为参考。
-- **APK 签名密钥**：存放在 boady 项目目录内，但写入 `.gitignore`，绝不入库。所有版本必须用同一把密钥签名，丢失后用户只能卸载重装，需另有备份。
+- **仓库公开**：boardy 仓库公开，用户安装时直接克隆。
+- **提示词分层**：`src/prompts/` 存放两类内容——① 按项目类型区分的系统提示：boardy 的 MCP 工具用法、运行时语义、同步与 git 规则，由后端启动会话时注入；② CircuitPython 与 MicroPython 两份项目 CLAUDE.md 模板，内容只有参考资料链接与单片机项目的通用工作方式。boardy 自己的 CLAUDE.md 指明 `src/prompts/` 的路径。主人会把草稿放进 `Specs/`，实现时以草稿为参考。
+- **APK 签名密钥**：存放在 boardy 项目目录内，但写入 `.gitignore`，绝不入库。所有版本必须用同一把密钥签名，丢失后用户只能卸载重装，需另有备份。
 
 ## 交接说明（给实现方）
 

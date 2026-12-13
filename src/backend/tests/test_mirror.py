@@ -1,4 +1,4 @@
-"""The mirror (D49, D53): boady's content-addressed copy of the board (code review #14)."""
+"""The mirror (D49, D53): boardy's content-addressed copy of the board (code review #14)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from boady.mirror import Mirror
+from boardy.mirror import Mirror
 
 
 def mirror(tmp_path: Path) -> tuple[Mirror, Path]:

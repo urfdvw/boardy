@@ -5,7 +5,7 @@ import urllib.request
 
 import pytest
 
-from boady import libraries
+from boardy import libraries
 
 LIST_OUT = """Found device adafruit_qtpy_rp2040 at /x, running CircuitPython 9.2.1.
 The following modules are out of date or probably need an update.
@@ -83,7 +83,7 @@ async def test_mip_into_mirror(tmp_path, monkeypatch):
     import io
     import json
 
-    from boady import mip_mirror
+    from boardy import mip_mirror
 
     served = {
         "https://example.org/pkg/package.json": json.dumps({"urls": [["mypkg/__init__.py", "mypkg/__init__.py"], ["single.py", "single.py"]], "version": "0.1"}).encode(),
@@ -112,7 +112,7 @@ async def test_mip_never_reads_local_files(tmp_path, monkeypatch):
     import io
     import json
 
-    from boady import mip_mirror
+    from boardy import mip_mirror
 
     secret = tmp_path / "secret.txt"
     secret.write_text("TOKEN")
@@ -141,7 +141,7 @@ async def test_mip_downloads_only_https_from_public_addresses(tmp_path, monkeypa
     import io
     import json
 
-    from boady import mip_mirror
+    from boardy import mip_mirror
 
     hosts = {"example.org": "93.184.215.14", "router.example": "192.168.1.1", "meta.example": "169.254.169.254", "me.example": "127.0.0.1"}
     served = {
@@ -165,7 +165,7 @@ async def test_mip_downloads_only_https_from_public_addresses(tmp_path, monkeypa
 
 
 def test_mirror_transport(tmp_path):
-    from boady.mip_mirror import MirrorTransport
+    from boardy.mip_mirror import MirrorTransport
     from mpremote.commands import CommandError
 
     t = MirrorTransport(tmp_path, 0x0A06)
@@ -256,7 +256,7 @@ async def test_mip_never_installs_into_a_git_dir(tmp_path, monkeypatch):
     import io
     import json
 
-    from boady import mip_mirror
+    from boardy import mip_mirror
 
     served = {"https://example.org/g/package.json": json.dumps({"urls": [[".git/config", "https://example.org/g/c"]]}).encode(), "https://example.org/g/c": b"[core]"}
     monkeypatch.setattr(mip_mirror, "_open", lambda url: io.BytesIO(served[url]))
@@ -294,7 +294,7 @@ def test_mip_downloads_connect_only_to_the_public_address_that_was_checked(monke
     connected to; a public answer is connected to by address."""
     import socket as socket_mod
 
-    from boady import mip_mirror
+    from boardy import mip_mirror
 
     answers = iter(["93.184.215.14"])
 

@@ -136,7 +136,7 @@ export function checkFirmware(bytes: Uint8Array, name: string): Uint8Array {
 }
 
 // ---- IndexedDB: the list of virtual boards, their flash and uploaded firmware ----
-const DB = "boady-virtual-boards";
+const DB = "boardy-virtual-boards";
 const STORES = ["boards", "flash", "firmware"] as const;
 type StoreName = (typeof STORES)[number];
 

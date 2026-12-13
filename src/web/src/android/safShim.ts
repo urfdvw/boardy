@@ -9,7 +9,7 @@ import { androidBridge, type NativeBridge } from "./bridge";
 
 function bridge(): NativeBridge {
   const b = androidBridge();
-  if (!b) throw new Error("not in the boady app");
+  if (!b) throw new Error("not in the boardy app");
   return b;
 }
 

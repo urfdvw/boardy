@@ -1,5 +1,5 @@
 /**
- * Types for the parts of the vendored rp2040js that boady uses. The vendored
+ * Types for the parts of the vendored rp2040js that boardy uses. The vendored
  * code is compiled with its own settings (vendor/rp2040js/tsconfig.json) and
  * typechecked separately (`npm run typecheck`), so our stricter options do not apply to it.
  */
@@ -18,9 +18,9 @@ declare module "@vendor/rp2040js" {
   export interface GPIOPin {
     padValue: number;
     setInputValue(value: boolean): void;
-    /** boady addition (D42) */
+    /** boardy addition (D42) */
     releaseInput(): void;
-    /** boady addition (D42) */
+    /** boardy addition (D42) */
     readonly padLevel: boolean;
     readonly outputEnable: boolean;
   }

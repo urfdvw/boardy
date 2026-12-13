@@ -3,8 +3,8 @@
 
 from claude_agent_sdk import AssistantMessage, ResultMessage, TextBlock
 
-from boady import commitmsg, identify
-from boady.config import PROMPTS_DIR
+from boardy import commitmsg, identify
+from boardy.config import PROMPTS_DIR
 
 
 class Client:

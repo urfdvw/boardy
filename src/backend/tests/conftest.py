@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from boady.config import Paths
+from boardy.config import Paths
 
 
 @pytest.fixture(autouse=True)
@@ -111,8 +111,8 @@ def fake_client():
 
 @pytest.fixture
 def tool_handlers(monkeypatch):
-    """Build the boady MCP server and return its tools' handlers by name."""
-    from boady import mcp_tools
+    """Build the boardy MCP server and return its tools' handlers by name."""
+    from boardy import mcp_tools
 
     built: list[dict] = []
     real = mcp_tools.create_sdk_mcp_server
@@ -132,12 +132,12 @@ def tool_handlers(monkeypatch):
 
 @pytest.fixture
 def sdk_run_tool(monkeypatch):
-    """The SDK's own run_tool for the boady server: input validation against the
+    """The SDK's own run_tool for the boardy server: input validation against the
     published schema, the handler, and result shaping, exactly as a call from
     Claude takes them (review 11)."""
     import claude_agent_sdk
 
-    from boady import mcp_tools
+    from boardy import mcp_tools
 
     captured = {}
     real = claude_agent_sdk.build_tool_server

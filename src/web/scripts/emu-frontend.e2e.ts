@@ -1,28 +1,28 @@
 /// <reference types="node" />
 /**
- * End-to-end without hardware: acts as the boady frontend (the real Backend
+ * End-to-end without hardware: acts as the boardy frontend (the real Backend
  * client + DeviceManager) with a virtual board (emulated Pico), against a running
  * backend and real Claude Code.
  *
  *   python run.py                                   # in another terminal (logged in to Claude)
- *   BOADY_E2E_TYPE=circuitpython npm run e2e:emu    # or micropython
- *   BOADY_E2E_PROMPT="..." npm run e2e:emu          # optional chat turn
+ *   BOARDY_E2E_TYPE=circuitpython npm run e2e:emu    # or micropython
+ *   BOARDY_E2E_PROMPT="..." npm run e2e:emu          # optional chat turn
  *
- * Flow (D51, D52, D49): make a virtual board (its firmware from BOADY_E2E_TYPE),
+ * Flow (D51, D52, D49): make a virtual board (its firmware from BOARDY_E2E_TYPE),
  * connect it (no identification; CircuitPython: the filesystem check), open the
  * project e2e-<type> (create it, or open it from the list: it is rebound to this
- * board), answer the first-sync question (BOADY_E2E_SYNC: to_board, the default,
+ * board), answer the first-sync question (BOARDY_E2E_SYNC: to_board, the default,
  * to_local or none), check the mirror and the unsaved files; on MicroPython also a
  * file written by the board: read the board, don't save it (it lands in the local
  * git), then save its deletion. A local edit is reported by the watcher
  * (files.changed). With a prompt, the turn must end without an error notice and the
- * board's REPL output must contain BOADY_E2E_EXPECT.
+ * board's REPL output must contain BOARDY_E2E_EXPECT.
  *
- * Env: BOADY_URL (default ws://127.0.0.1:8765/ws), BOADY_TOKEN (default
- * ~/.boady/token), BOADY_E2E_PROJECT (project name, default e2e-<type>),
- * BOADY_E2E_PERMISSION (write_protect, the default, or auto), BOADY_E2E_APPROVE:
+ * Env: BOARDY_URL (default ws://127.0.0.1:8765/ws), BOARDY_TOKEN (default
+ * ~/.boardy/token), BOARDY_E2E_PROJECT (project name, default e2e-<type>),
+ * BOARDY_E2E_PERMISSION (write_protect, the default, or auto), BOARDY_E2E_APPROVE:
  * "none" (default, every approval is denied), "all", or a comma list of tool
- * names (e.g. "mcp__boady__sync_to_device").
+ * names (e.g. "mcp__boardy__sync_to_device").
  */
 import "fake-indexeddb/auto";
 import { readFileSync, writeFileSync } from "fs";
@@ -36,15 +36,15 @@ import { createBoard, fromHex } from "../src/hw/emulator/browser";
 import { EmulatorLink, InProcessHost } from "../src/hw/emulator/link";
 import { PicoMachine } from "../src/hw/emulator/pico";
 
-const type = (process.env.BOADY_E2E_TYPE ?? "circuitpython") as "circuitpython" | "micropython";
+const type = (process.env.BOARDY_E2E_TYPE ?? "circuitpython") as "circuitpython" | "micropython";
 const firmware = {
   micropython: "micropython-rpi_pico-1.29.0.uf2",
   circuitpython: "circuitpython-raspberry_pi_pico-10.3.2.uf2",
 }[type];
-const url = process.env.BOADY_URL ?? "ws://127.0.0.1:8765/ws";
-const token = process.env.BOADY_TOKEN ?? readFileSync(`${homedir()}/.boady/token`, "utf8").trim();
-const project = process.env.BOADY_E2E_PROJECT ?? `e2e-${type}`;
-const syncDirection = (process.env.BOADY_E2E_SYNC ?? "to_board") as "to_board" | "to_local" | "none";
+const url = process.env.BOARDY_URL ?? "ws://127.0.0.1:8765/ws";
+const token = process.env.BOARDY_TOKEN ?? readFileSync(`${homedir()}/.boardy/token`, "utf8").trim();
+const project = process.env.BOARDY_E2E_PROJECT ?? `e2e-${type}`;
+const syncDirection = (process.env.BOARDY_E2E_SYNC ?? "to_board") as "to_board" | "to_local" | "none";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function until<T>(what: string, fn: () => T | undefined | null | false, ms: number): Promise<T> {
@@ -73,10 +73,10 @@ it(`virtual ${type} board end to end`, async () => {
   const host = new InProcessHost(pico);
   pico.start();
   await host.ready();
-  const approve = (process.env.BOADY_E2E_APPROVE ?? "none").split(",").map((s) => s.trim());
+  const approve = (process.env.BOARDY_E2E_APPROVE ?? "none").split(",").map((s) => s.trim());
   const allowed = (name: string) => approve.includes("all") || approve.includes(name);
   const answered = new Set<string>();
-  /** Answer every new approval card by the BOADY_E2E_APPROVE policy. */
+  /** Answer every new approval card by the BOARDY_E2E_APPROVE policy. */
   const answer = () => {
     for (const p of backend.pending.values()) {
       if (answered.has(p.request_id)) continue;
@@ -130,7 +130,7 @@ it(`virtual ${type} board end to end`, async () => {
     await until("first sync recorded", () => !backend.state?.project?.initial_sync_pending, 10000);
     if (syncDirection !== "none") await until("nothing unsaved", () => backend.state?.board.status.length === 0, 60000);
   }
-  await backend.action("project.set_permission", { level: process.env.BOADY_E2E_PERMISSION ?? "write_protect" });
+  await backend.action("project.set_permission", { level: process.env.BOARDY_E2E_PERMISSION ?? "write_protect" });
 
   // seamless local git: a change made outside the app is reported by the watcher
   const changed: string[][] = [];
@@ -162,7 +162,7 @@ it(`virtual ${type} board end to end`, async () => {
     console.log("[e2e] board-written file: discarded into local, then its deletion saved");
   }
 
-  const prompt = process.env.BOADY_E2E_PROMPT;
+  const prompt = process.env.BOARDY_E2E_PROMPT;
   if (prompt) {
     const before = backend.items.length;
     const replBefore = dm.history.repl.text().length;
@@ -181,11 +181,11 @@ it(`virtual ${type} board end to end`, async () => {
       else if (i.kind === "permission") console.log(`[approval] ${i.tool}`);
     }
     const cards = turn.filter((i) => i.kind === "permission");
-    if ((process.env.BOADY_E2E_PERMISSION ?? "write_protect") === "auto") expect(cards, "fully automatic: no approval cards").toEqual([]);
-    else expect(cards.every((c) => c.kind === "permission" && c.tool === "mcp__boady__sync_to_device"), "write protect: only saving asks").toBe(true);
+    if ((process.env.BOARDY_E2E_PERMISSION ?? "write_protect") === "auto") expect(cards, "fully automatic: no approval cards").toEqual([]);
+    else expect(cards.every((c) => c.kind === "permission" && c.tool === "mcp__boardy__sync_to_device"), "write protect: only saving asks").toBe(true);
     const errors = turn.filter((i) => i.kind === "notice" && i.level === "error");
     expect(errors, "the turn must not end with an error").toEqual([]);
-    const expectText = process.env.BOADY_E2E_EXPECT;
+    const expectText = process.env.BOARDY_E2E_EXPECT;
     if (expectText) {
       const output = dm.history.repl.text().slice(replBefore);
       expect(output, "board output during the turn").toContain(expectText);

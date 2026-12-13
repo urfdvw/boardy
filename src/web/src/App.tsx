@@ -22,8 +22,8 @@ import { SerialTab } from "./tabs/SerialTab";
 import { SettingsTab } from "./tabs/SettingsTab";
 import { VersionTab } from "./tabs/VersionTab";
 
-const TABS_KEY = "boady.tabs";
-const LANG_KEY = "boady.lang";
+const TABS_KEY = "boardy.tabs";
+const LANG_KEY = "boardy.lang";
 
 function load<T>(key: string, fallback: T): T {
   try {

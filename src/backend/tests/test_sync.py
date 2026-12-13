@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 import base64
 
-from boady import sync
+from boardy import sync
 
 
 def b64(s: bytes) -> str:
@@ -14,7 +14,7 @@ def test_excluded():
     """Same cases as the frontend (src/shared/sync_exclude_cases.json, D47)."""
     import json
 
-    from boady.config import SHARED_DIR
+    from boardy.config import SHARED_DIR
 
     cases = json.loads((SHARED_DIR / "sync_exclude_cases.json").read_text())
     for p in cases["excluded"]:
@@ -159,14 +159,14 @@ def test_partial_pull_will_not_replace_a_directory_holding_unselected_files(tmp_
     assert (src / "f").read_text() == "file"
 
 
-def test_partial_pull_counts_files_boady_never_syncs(tmp_path):
+def test_partial_pull_counts_files_boardy_never_syncs(tmp_path):
     """Code review #61: data/.DS_Store was not seen by the check, so local.py was deleted
     before removing data/ failed."""
     src = tmp_path / "src"
     (src / "data").mkdir(parents=True)
     (src / "data" / ".DS_Store").write_text("junk")
     (src / "local.py").write_text("l")
-    with pytest.raises(ValueError, match="still holds 'data/.DS_Store'; boady does not sync it"):
+    with pytest.raises(ValueError, match="still holds 'data/.DS_Store'; boardy does not sync it"):
         sync.apply_paths(src, {"data": b64(b"file")}, ["data", "local.py"])
     assert (src / "local.py").read_text() == "l" and (src / "data" / ".DS_Store").exists()
     (src / "data" / ".DS_Store").unlink()

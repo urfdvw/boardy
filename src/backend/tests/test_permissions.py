@@ -2,13 +2,13 @@ from pathlib import Path
 
 import pytest
 
-from boady.permissions import classify, hard_block
+from boardy.permissions import classify, hard_block
 
 ROOT = Path("/tmp/proj")
 
 
 TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Bash", "TodoWrite"] + [
-    "mcp__boady__" + n for n in ("read_repl", "write_repl", "read_data", "write_data", "sync_to_device",
+    "mcp__boardy__" + n for n in ("read_repl", "write_repl", "read_data", "write_data", "sync_to_device",
                                  "refresh_from_device", "device_diff", "discard_changes", "install_library", "list_libraries")
 ]
 
@@ -17,7 +17,7 @@ TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Bash", "TodoWrite"] + [
 def test_classify_matrix(tool):
     """D50: only the agent's save asks, and only in write-protect."""
     assert classify(tool, "auto") == "allow"
-    assert classify(tool, "write_protect") == ("ask" if tool == "mcp__boady__sync_to_device" else "allow")
+    assert classify(tool, "write_protect") == ("ask" if tool == "mcp__boardy__sync_to_device" else "allow")
 
 
 @pytest.mark.parametrize(
@@ -36,7 +36,7 @@ def test_classify_matrix(tool):
         ("Grep", {"pattern": "x", "path": "/"}, True),
         ("Grep", {"pattern": "x", "path": "src"}, False),
         ("TodoWrite", {}, False),
-        ("mcp__boady__sync_to_device", {}, False),
+        ("mcp__boardy__sync_to_device", {}, False),
         ("WebFetch", {"url": "https://x"}, True),
     ],
 )
@@ -100,7 +100,7 @@ def test_hard_block_tools(tool, inp, blocked):
         ('git fetch --upload-pa="touch PWN" .', True),
         ("git push --receive=evil", True),
         ("git log --out=x", True),
-        ("git push file:///home/u/.boady/projects/other HEAD:refs/heads/x", True),
+        ("git push file:///home/u/.boardy/projects/other HEAD:refs/heads/x", True),
         ("git fetch file:///etc", True),
         ("git fetch FILE://localhost/srv/repo", True),
         ("git remote add x file:relative", True),
@@ -216,32 +216,32 @@ def test_nested_repositories_and_local_remotes_are_refused(tmp_path):
     assert hard_block("Write", {"file_path": "src/my.github/x.py"}, root) is None
 
 
-def test_boady_json_cannot_be_changed(tmp_path):
+def test_boardy_json_cannot_be_changed(tmp_path):
     """Code review #49: the project type is fixed at creation (spec 项目类型)."""
     root = tmp_path / "proj"
     (root / "src").mkdir(parents=True)
-    (root / "boady.json").write_text('{"type": "circuitpython"}')
-    (root / "cfg").symlink_to(root / "boady.json")
-    for p in ("boady.json", str(root / "boady.json"), "src/../boady.json", "BOADY.JSON", "cfg"):
+    (root / "boardy.json").write_text('{"type": "circuitpython"}')
+    (root / "cfg").symlink_to(root / "boardy.json")
+    for p in ("boardy.json", str(root / "boardy.json"), "src/../boardy.json", "BOARDY.JSON", "cfg"):
         for tool in ("Write", "Edit"):
             assert hard_block(tool, {"file_path": p}, root), (tool, p)
-    assert hard_block("Read", {"file_path": "boady.json"}, root) is None
-    assert hard_block("Write", {"file_path": "src/boady.json"}, root) is None
+    assert hard_block("Read", {"file_path": "boardy.json"}, root) is None
+    assert hard_block("Write", {"file_path": "src/boardy.json"}, root) is None
     # code review #53: nor through git
-    for cmd in ("git mv boady.json tmp.json", "git mv tmp.json boady.json", "git rm boady.json", "git rm --cached ./boady.json",
-                "git checkout HEAD~1 -- boady.json", "git restore --source=HEAD~1 boady.json", "git mv x src/../BOADY.json",
+    for cmd in ("git mv boardy.json tmp.json", "git mv tmp.json boardy.json", "git rm boardy.json", "git rm --cached ./boardy.json",
+                "git checkout HEAD~1 -- boardy.json", "git restore --source=HEAD~1 boardy.json", "git mv x src/../BOARDY.json",
                 # code review #54: moved into the project folder under its own name
-                "git mv -f src/boady.json .", "git mv -f src/boady.json ./", "git mv -k -f src/a.py src/boady.json ./.",
-                f"git mv -f src/boady.json {root}", "git mv -f -- src/boady.json ."):
+                "git mv -f src/boardy.json .", "git mv -f src/boardy.json ./", "git mv -k -f src/a.py src/boardy.json ./.",
+                f"git mv -f src/boardy.json {root}", "git mv -f -- src/boardy.json ."):
         assert hard_block("Bash", {"command": cmd}, root), cmd
-    for cmd in ("git diff boady.json", "git log -- boady.json", "git add boady.json", "git mv src/a.py src/boady.json", "git checkout main",
-                "git mv src/a.py .", "git mv src/boady.json src/old"):
+    for cmd in ("git diff boardy.json", "git log -- boardy.json", "git add boardy.json", "git mv src/a.py src/boardy.json", "git checkout main",
+                "git mv src/a.py .", "git mv src/boardy.json src/old"):
         assert hard_block("Bash", {"command": cmd}, root) is None, cmd
 
 
 def test_remote_commands_parse_options_exactly(tmp_path):
     """Code review #50: an abbreviated option (git accepts any unambiguous one) or an option
-    whose value boady misjudged shifted the repository argument past the check."""
+    whose value boardy misjudged shifted the repository argument past the check."""
     root = tmp_path / "proj"
     (root / ".git").mkdir(parents=True)
     (root / ".git" / "config").write_text('[remote "origin"]\n\turl = https://github.com/x/y.git\n')
@@ -278,7 +278,7 @@ def test_remote_commands_parse_options_exactly(tmp_path):
 
 def test_the_agent_env_refuses_the_file_transport(tmp_path):
     """Code review #34: the second guard against local repositories is in the agent's env."""
-    from boady.agent import claude_env
+    from boardy.agent import claude_env
 
     env = claude_env(tmp_path / "token")
     n = int(env["GIT_CONFIG_COUNT"])
@@ -316,8 +316,8 @@ def _case_insensitive(d: Path) -> bool:
 
 def test_git_dir_is_protected_through_a_link(tmp_path):
     """Review 8, finding 1: a link to .git is .git."""
-    from boady import files
-    from boady.util import in_git_dir
+    from boardy import files
+    from boardy.util import in_git_dir
 
     root = tmp_path / "proj"
     (root / ".git").mkdir(parents=True)
@@ -334,7 +334,7 @@ def test_git_dir_is_protected_through_a_link(tmp_path):
 def test_git_dir_is_protected_under_another_spelling(tmp_path):
     """Review 8, finding 1. Only meaningful where the file system ignores case (macOS,
     Windows): reported as skipped elsewhere instead of passing without checking (review 10)."""
-    from boady import files
+    from boardy import files
 
     if not _case_insensitive(tmp_path):
         pytest.skip("case-sensitive file system: .GIT is a different directory here")

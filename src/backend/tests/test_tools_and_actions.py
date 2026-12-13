@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from boady.hardware import DeviceState
+from boardy.hardware import DeviceState
 from test_device_flow import board, project_on_real_board  # noqa: F401  (fixture reuse)
 from test_libraries import fake_circup  # noqa: F401
 from test_server import attach_virtual, board_and_project, connect, env  # noqa: F401
@@ -159,7 +159,7 @@ async def test_clone_action_opens_the_cloned_project(env, tmp_path):
     origin = tmp_path / "origin"
     (origin / "src").mkdir(parents=True)
     (origin / "src" / "main.py").write_text("print(1)\n")
-    (origin / "boady.json").write_text(json.dumps({"type": "micropython"}))
+    (origin / "boardy.json").write_text(json.dumps({"type": "micropython"}))
     for cmd in (["git", "init", "-q", "-b", "main"], ["git", "add", "-A"], ["git", "commit", "-qm", "init"]):
         subprocess.run(cmd, cwd=origin, check=True)
     await attach_virtual(ws, {"main.py": b"print(1)\n"}, runtime="micropython")
@@ -185,7 +185,7 @@ async def test_library_tools_succeed_for_the_agent(env, fake_circup, tool_handle
 
 async def test_an_old_projects_state_never_overtakes_the_new_one(env, monkeypatch):
     """Review 13, finding 1: A's slow git status, then B opened: states went out B, A."""
-    from boady import app as app_mod
+    from boardy import app as app_mod
 
     app, client = env
     ws = await connect(client, app.token)
@@ -226,7 +226,7 @@ async def test_an_old_projects_state_never_overtakes_the_new_one(env, monkeypatc
 
 
 async def test_login_actions(env, monkeypatch):
-    from boady import login
+    from boardy import login
 
     app, client = env
     ws = await connect(client, app.token)
@@ -250,9 +250,9 @@ async def test_login_actions(env, monkeypatch):
 
 
 async def test_login_status_is_checked_again_while_logged_out(env, monkeypatch):
-    """Code review #7: a login made outside boady counts at the next page load or on
+    """Code review #7: a login made outside boardy counts at the next page load or on
     "check again"; once logged in, a page load does not run the CLI again."""
-    from boady import login
+    from boardy import login
 
     app, client = env
     state = {"logged_in": False, "calls": 0}

@@ -113,7 +113,7 @@ describe("chat state (review 7, coverage)", () => {
 
   it("merges a re-sent approval into one card and resolves it", () => {
     const { b, conn } = setup();
-    const req = { type: "permission_request", request_id: "perm1", kind: "tool", tool: "mcp__boady__sync_to_device", input: {} };
+    const req = { type: "permission_request", request_id: "perm1", kind: "tool", tool: "mcp__boardy__sync_to_device", input: {} };
     conn.onMessage({ type: "agent_event", kind: "history", items: [{ id: "perm1", kind: "permission", request_id: "perm1", status: "pending" }] });
     conn.onMessage(req); // re-sent after a reconnect
     conn.onMessage(req);

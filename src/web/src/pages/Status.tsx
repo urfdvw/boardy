@@ -8,7 +8,7 @@ export function Pairing({ backend }: { backend: Backend }) {
   const [code, setCode] = useState("");
   return (
     <div className="center-page">
-      <h1>boady</h1>
+      <h1>boardy</h1>
       <h3>{t("pair.title")}</h3>
       <p className="muted">{t("pair.help")}</p>
       {backend.status === "badtoken" && <div className="notice error">{t("pair.bad")}</div>}
@@ -33,7 +33,7 @@ export function Offline({ backend }: { backend: Backend }) {
   if (backend.status === "replaced") {
     return (
       <div className="center-page">
-        <h1>boady</h1>
+        <h1>boardy</h1>
         <p>{t("conn.replaced")}</p>
         <button className="btn primary" onClick={() => backend.reconnect()}>
           {t("conn.reconnect")}
@@ -50,7 +50,7 @@ export function Offline({ backend }: { backend: Backend }) {
   }
   return (
     <div className="center-page">
-      <h1>boady</h1>
+      <h1>boardy</h1>
       <h3>{t("conn.offline")}</h3>
       <p className="muted">{t(isAndroidApp() ? "conn.offlineHelpApp" : "conn.offlineHelp")}</p>
       {isAndroidApp() && (
